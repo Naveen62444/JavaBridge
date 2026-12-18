@@ -1,2 +1,4 @@
 streamlit>=1.35,<2
 pytest>=8,<10
+tree-sitter>=0.25,<0.27
+tree-sitter-java>=0.23,<0.25

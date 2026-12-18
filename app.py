@@ -1,21 +1,16 @@
 import streamlit as st
-from converter import translate, RULES
+from converter import RULES
+from java_ast import translate_java_ast
 from python_to_java import translate_python
+from comparison import FIXTURES, compare_fixture
 
-st.set_page_config(page_title='JavaBridge | Bidirectional Translator',layout='wide')
+st.set_page_config(page_title='JavaBridge | AST Translator',layout='wide')
 st.title('JavaBridge: Java ↔ Python')
-st.caption('Live educational translation of supported syntax. Input code is not executed.')
+st.caption('AST-based learning translator. Code typed into the editor is never executed.')
 direction=st.radio('Conversion direction',['Java → Python','Python → Java'],horizontal=True)
 show_syntax=st.toggle('Show syntax reference',value=True)
 show_explanation=st.toggle('Explain each translated line',value=True)
-java_example='''public class Demo {
-    public static void main(String[] args) {
-        int count = 3;
-        if (count > 2) {
-            System.out.println("Ready");
-        }
-    }
-}'''
+java_example=FIXTURES['loops_arrays']
 python_example='''count = 3
 if count > 2:
     print("Ready")'''
@@ -27,7 +22,7 @@ with left:
     source=st.text_area('Enter '+source_language+' code',value=java_example if source_language=='Java' else python_example,height=340,key=source_language)
 with right:
     st.subheader(target_language+' output')
-    result=translate(source) if source_language=='Java' else translate_python(source)
+    result=translate_java_ast(source) if source_language=='Java' else translate_python(source)
     st.code(result.python or '// No output',language=target_language.lower())
     st.download_button('Download '+target_language+' code',result.python,'converted.py' if target_language=='Python' else 'Converted.java','text/plain')
 if result.warnings: st.warning('\n'.join(result.warnings))
@@ -42,4 +37,9 @@ if show_syntax:
     st.subheader('Syntax reference')
     for java,python,why in RULES:
         st.markdown(f'**Java:** `{java}` → **Python:** `{python}`  \n{why}')
-st.info('Subset translator: methods, arrays, collections, for loops, imports and many language-specific semantics need manual review. Python-to-Java type inference supports literal initial values only. Do not assume converted programs are equivalent.')
+st.subheader('Trusted example output comparison')
+st.caption('Only fixed, bundled examples run locally. Your pasted code is never executed. This is not a general-purpose sandbox.')
+fixture=st.selectbox('Choose an included test example',list(FIXTURES))
+if st.button('Compare Java and Python outputs'):
+    st.json(compare_fixture(fixture))
+st.info('Java Tree-sitter parsing supports a subset of classes, static methods, arrays, basic for/while/if and expressions. Unsupported constructs and semantic differences still require review.')

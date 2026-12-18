@@ -83,3 +83,30 @@ public class Converted {
 **Limitations:** Python-to-Java is a teaching prototype. It does not support arbitrary functions, imports, dynamic typing, list comprehensions or complex Python programs. A new variable must start with a literal value for the simple type inference to work. Java output must be reviewed and compiled before use.
 
 Run `pytest -q` to check both directions.
+
+## v0.3: AST-based Java parsing and practical comparison
+
+Java-to-Python now uses **Tree-sitter Java** rather than line-by-line regular expressions. Supported cases include class wrappers, static methods, parameters, returns, local variables, array initialisers/indexing, simple `for` loops (translated to `while`), `if/else`, `while`, assignments, and basic expressions. It emits explanations and explicit TODOs for unsupported syntax. This is not a full Java semantic compiler.
+
+The Python-to-Java side continues to use Python `ast` with its earlier supported subset. Type-aware warnings and documented semantic caveats cover numeric conversion, integer division, overflow and array differences. See `EXAMPLES.md`.
+
+**Trusted comparison:** The UI can compile and compare only two bundled Java/Python examples. User-pasted code is **never executed**. A timeout around a subprocess is not a sandbox; secure arbitrary code execution is **not implemented**. The comparison tests need a local JDK (`javac` and `java`).
+
+**Deployment:** `Dockerfile` provides a local Streamlit container. This is not a hardened multi-tenant deployment. The container does not include a JDK, so output comparison is unavailable there by default.
+
+### Install and run
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+pytest -q
+```
+
+### Roadmap status
+- [x] Tree-sitter Java parser for supported AST nodes (not full semantic coverage)
+- [x] Basic Java for loops, static methods, class wrappers, arrays
+- [x] AST transformations and initial type/semantic warnings
+- [x] Output comparison on trusted bundled examples only
+- [x] Expanded examples and Docker local deployment starter
+- [ ] General Java language coverage and faithful Java semantics
+- [ ] Hardened sandbox for arbitrary user code (not enabled)
+- [ ] Public production deployment and browser end-to-end validation
